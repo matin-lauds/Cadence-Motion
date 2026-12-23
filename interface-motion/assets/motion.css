@@ -1,0 +1,98 @@
+/* Opt-in motion tokens. Colors and visual styles remain the host application's choice. */
+:root {
+  --im-ease-out: cubic-bezier(.23,1,.32,1);
+  --im-ease-in: cubic-bezier(.32,0,.65,.75);
+  --im-instant: 95ms;
+  --im-fast: 180ms;
+  --im-base: 260ms;
+  --im-control: 240ms;
+  --im-settle: var(--im-ease-out);
+  --im-page-duration: 160ms;
+  --im-page-offset: 6px;
+  --im-dialog-in: 185ms;
+  --im-dialog-in-scale: .986;
+  --im-dialog-out: 155ms;
+  --im-dialog-out-scale: .991;
+}
+@supports (animation-timing-function: linear(0,1)) {
+  :root { --im-settle: linear(0,.1443,.3849,.594,.7452,.8454,.9084,.9467,.9694,.9826,.9902,.9946,1); }
+}
+@media (max-width:760px) {
+  :root {
+    --im-ease-out: cubic-bezier(.18,.79,.23,1);
+    --im-page-duration: 185ms; --im-page-offset: 9px;
+    --im-dialog-in: 230ms; --im-dialog-in-scale: .977;
+    --im-dialog-out: 185ms; --im-dialog-out-scale: .987;
+  }
+}
+@media (min-width:761px) and (max-width:1400px) and (pointer:coarse) {
+  :root {
+    --im-ease-out: cubic-bezier(.21,.78,.28,1);
+    --im-page-duration: 175ms; --im-page-offset: 8px;
+    --im-dialog-in: 205ms; --im-dialog-in-scale: .982;
+    --im-dialog-out: 170ms; --im-dialog-out-scale: .989;
+  }
+}
+.im-press {
+  transition: scale var(--im-control) var(--im-settle),
+    background-color var(--im-control) var(--im-ease-out),
+    box-shadow var(--im-control) var(--im-ease-out),
+    border-color var(--im-control) var(--im-ease-out),
+    color var(--im-control) var(--im-ease-out);
+}
+.im-press:active:not(:disabled):not([aria-disabled=true]) {
+  scale: .955;
+  transition-duration: 110ms;
+}
+.im-card-motion {
+  transition: transform var(--im-base) var(--im-ease-out), box-shadow var(--im-base) var(--im-ease-out);
+}
+@media (hover:hover) and (pointer:fine) {
+  .im-card-motion:not(:disabled):not([aria-disabled=true]):hover { transform: translateY(-2px); }
+}
+.im-page-enter { animation: im-page-enter var(--im-page-duration) var(--im-ease-out); }
+@keyframes im-page-enter {
+  from { opacity:.83; transform:translateY(var(--im-page-offset)); }
+  to { opacity:1; transform:translateY(0); }
+}
+.im-dialog::backdrop { background: var(--im-backdrop, rgb(0 0 0 / 24%)); }
+.im-dialog[open]::backdrop { animation: im-backdrop-in var(--im-dialog-in) var(--im-ease-out); }
+.im-dialog[open][data-im-closing]::backdrop {
+  animation: im-backdrop-out var(--im-dialog-out) var(--im-ease-in) forwards;
+}
+@keyframes im-backdrop-in { from { opacity:0; } to { opacity:1; } }
+@keyframes im-backdrop-out { to { opacity:0; } }
+
+@property --im-progress { syntax: '<percentage>'; inherits: true; initial-value: 0%; }
+.im-range {
+  position:relative; min-height:36px; border-radius:30px;
+  --im-progress:0%;
+  --im-track: color-mix(in srgb, currentColor 15%, transparent);
+  --im-fill: currentColor;
+  background: linear-gradient(to right,var(--im-fill) 0 var(--im-progress),var(--im-track) var(--im-progress) 100%);
+  transition: --im-progress 340ms cubic-bezier(.22,.72,.22,1);
+  display:grid; align-items:center;
+}
+.im-range input {
+  appearance:none; background:transparent; margin:0; width:100%; min-height:36px; cursor:pointer;
+}
+.im-range input::-webkit-slider-thumb {
+  appearance:none; width:34px; height:34px; border-radius:50%; background:var(--im-thumb, white);
+  border:1px solid rgb(0 0 0 / 12%); box-shadow:0 2px 6px rgb(0 0 0 / 15%); transition:box-shadow 180ms;
+}
+.im-range input::-moz-range-thumb {
+  width:32px; height:32px; border-radius:50%; background:var(--im-thumb, white);
+  border:1px solid rgb(0 0 0 / 12%); box-shadow:0 2px 6px rgb(0 0 0 / 15%); transition:box-shadow 180ms;
+}
+.im-range input:focus-visible { outline:2px solid currentColor; outline-offset:3px; border-radius:30px; }
+.im-range:active { transition:none; }
+.im-range input:active::-webkit-slider-thumb { box-shadow:0 2px 9px rgb(0 0 0 / 27%); }
+.im-range input:active::-moz-range-thumb { box-shadow:0 2px 9px rgb(0 0 0 / 27%); }
+@media (prefers-reduced-motion:reduce) {
+  .im-press, .im-card-motion, .im-range { transition:none; }
+  .im-range input::-webkit-slider-thumb { transition:none; }
+  .im-range input::-moz-range-thumb { transition:none; }
+  .im-press:active:not(:disabled):not([aria-disabled=true]) { scale:1; }
+  .im-card-motion:not(:disabled):not([aria-disabled=true]):hover { transform:none; }
+  .im-page-enter, .im-dialog[open]::backdrop, .im-dialog[open][data-im-closing]::backdrop { animation:none; }
+}
