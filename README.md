@@ -1,70 +1,70 @@
-# Interface Motion
+# Interface Motion · 界面动效
 
-English | [简体中文](README.zh-CN.md)
+简体中文 · [English](README.en.md)
 
-A reusable Agent Skill for consistent, restrained web interface animation. It helps coding agents build motion that feels responsive and continuous while preserving an application's existing visual design.
+为网页应用构建统一、自然且克制的界面动效，涵盖页面过渡、弹窗、菜单、卡片、滑杆和交互反馈。在保留既有视觉设计的同时，让操作响应更连贯，并兼顾减少动态效果的无障碍偏好。
 
-## What it covers
+## 功能范围
 
-- Responsive timing tokens, monotonic spring-like settling, and press/hover feedback.
-- Route entry, native dialog entry and exit, anchored disclosures, cards, and layout continuity.
-- Discrete slider feedback, measured disclosures, toast, and optional staggered entrance and numeric effects.
-- Reduced-motion behavior, keyboard focus, animation interruption, and review guidance.
+- 自适应时长变量、单调收敛的拟弹簧缓动、按压与悬停反馈。
+- 页面进入、原生弹窗进出、锚定展开面板、卡片与布局连续性。
+- 离散滑块反馈、测量高度的折叠区、提示消息，以及可选的错峰进入和数字滚动效果。
+- 减少动态效果、键盘焦点、动画打断和审查指南。
 
-The CSS and JavaScript references are dependency-free and opt-in. They are generic examples, not an application framework, design system theme, or production-grade component library. The reference implements dialog, panel, layout translation, range binding and CSS microinteractions; additional patterns are specified in the reference guide. No remote service, account information, external assets or credentials are required.
+CSS 和 JavaScript 示例无需外部依赖，按需启用。它们是通用参考，不是应用框架、视觉主题或生产级组件库。示例实现弹窗、面板、布局平移、滑块绑定和 CSS 微交互；其他模式在规范中详细说明。无需远程服务、账号信息、外部资源或密钥。
 
-## Install for a coding agent
+## 为编程智能体安装
 
-Copy the entire `interface-motion/` directory (not merely SKILL.md) into your agent platform's local skills directory. For tools that support repository-based installation, select that directory as the skill root. Consult your client's documented skill discovery method if the location differs. Then ask your agent:
+将完整的 `interface-motion/` 目录（而不仅是 SKILL.md）复制到你的智能体平台的本地技能目录。对于支持从仓库安装的工具，选择该目录作为技能根目录。若目录位置有所不同，请参照客户端的技能识别说明。随后可向智能体提出要求：
 
-> Use the interface-motion skill to add cohesive dialog, navigation and menu motion to the existing app without changing its theme or layout. Verify reduced-motion and keyboard behavior.
+> 使用 interface-motion 技能，为现有应用实现统一的弹窗、导航和菜单动效，不改变主题或布局，并验证减少动态效果和键盘操作。
 
-The agent reads SKILL.md and opens the referenced files as needed. Installing the skill supplies design and implementation instructions; it does not automatically modify an application.
+智能体读取 SKILL.md，并按需查看引用文件。安装技能只提供设计及实现指引，不会自动修改应用。
 
-## Run the example
+## 运行示例
 
-Requires a modern browser with native dialog support and Python 3 for the example server.
+需要支持原生 dialog 的现代浏览器，以及用于启动示例服务器的 Python 3。
 
 ```sh
 python3 -m http.server 8000 --directory interface-motion/assets
 ```
 
-Visit http://localhost:8000/demo.html. Test open/close, Escape, outside clicks, reverse items, and keyboard slider navigation. Switch the OS or devtools reduced-motion preference on and off. The demo has synthetic labels and local assets only.
+访问 http://localhost:8000/demo.html。测试打开与关闭、Escape、点击外部、反转条目和键盘滑块操作。尝试开启或关闭系统或开发者工具中的减少动态效果选项。示例只使用虚构标签与本地资源。
 
-## Use in a web app
+## 在 Web 应用中使用
 
-1. Read `references/motion-spec.md` and inspect the host's existing conventions. Keep the app's typography, colors and other visual rules.
-2. Import or copy the scoped CSS to your app. The root tokens use an `--im-` prefix; animation classes require explicit opt-in.
-3. Adapt the native dialog and disclosure helpers to your framework lifecycle, and dispose of listeners when unmounting.
-4. Use dedicated transform wrappers for FLIP and animated panels. Do not animate the same transform in multiple systems.
-5. Where the host already has accessible primitives, keep them and adapt only the motion.
-6. Run the checklist and test real desktop/mobile browsers, rapid interruption, focus, and reduced-motion changes.
+1. 阅读 `references/motion-spec.md` 并检查宿主应用现有规范。保留应用原有字体、颜色及其他视觉规则。
+2. 导入或复制按需应用的 CSS。根节点动效变量以 `--im-` 开头，动效类需显式启用。
+3. 将原生弹窗和展开面板辅助函数接入框架的生命周期，卸载时释放事件监听。
+4. 为 FLIP 和动画面板提供独立的 transform 容器，不要让多个动画系统同时控制同一 transform。
+5. 若宿主已有无障碍组件，应保留该组件，仅适配动效。
+6. 执行检查清单，并在真实桌面与移动浏览器中测试快速打断、焦点及减少动态效果切换。
 
-The motion defaults are short: desktop pages enter at 160ms/6px, dialogs at 185ms with .986 scale, controls settle in 240ms. Touch-oriented responsive variants provide slightly longer entry; no gratuitous large movement.
+默认动效短而克制：桌面端页面进入为 160ms/6px，弹窗进入为 185ms、缩放 .986，控件收敛为 240ms。触屏场景使用略长的进入时长，避免无意义的大幅位移。
 
-## Files
+## 文件结构
 
-| Path | Purpose |
+| 路径 | 用途 |
 |---|---|
-| interface-motion/SKILL.md | Agent instructions |
-| interface-motion/agents/openai.yaml | Optional agent UI metadata |
-| interface-motion/references/motion-spec.md | Exact motion tokens and component patterns |
-| interface-motion/references/review-checklist.md | Accessibility, interruption and visual QA |
-| interface-motion/assets/motion.css | Opt-in CSS tokens and microinteractions |
-| interface-motion/assets/motion.mjs | Native motion reference helpers |
-| interface-motion/assets/demo.html | Synthetic interactive demo |
-| interface-motion/assets/motion.test.mjs | Pure helper unit tests |
+| interface-motion/SKILL.md | 智能体技能指引 |
+| interface-motion/agents/openai.yaml | 可选的智能体界面元信息 |
+| interface-motion/references/motion-spec.md | 精确动效变量与组件模式 |
+| interface-motion/references/review-checklist.md | 无障碍、快速打断及视觉验收 |
+| interface-motion/assets/motion.css | 按需启用的 CSS 与微交互 |
+| interface-motion/assets/motion.mjs | 原生动效参考辅助函数 |
+| interface-motion/assets/demo.html | 虚构数据交互示例 |
+| interface-motion/assets/motion.test.mjs | 纯函数单元测试 |
 
-## Tests
+## 测试
 
-Node.js 20+:
+Node.js 20 或以上版本：
 
 ```sh
 node --test interface-motion/assets/motion.test.mjs
 ```
 
-Unit tests validate duration conversion, capped stagger, translation deltas and range normalization. They do not prove browser compatibility, accessible focus behavior, or animation smoothness. Use the checklist for browser-based QA.
+单元测试覆盖时长转换、错峰延迟上限、位移差值和滑块值归一化。它不代表已经验证浏览器兼容性、无障碍焦点或实际动画顺滑度。请依照检查清单进行真实浏览器验收。
 
-## License
+## 许可
 
-MIT. See [LICENSE](LICENSE).
+MIT，详见 [LICENSE](LICENSE)。
