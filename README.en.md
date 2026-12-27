@@ -9,7 +9,7 @@ This library provides CSS transitions and native JavaScript helpers for dialogs,
 Use a modern browser with native `<dialog>` support. Serve the ES module over HTTP. The following commands use Python 3. On Windows, substitute `py -3` for `python3`.
 
 ```sh
-git clone https://github.com/matin-lauds/interface-motion.git
+git clone https://github.com/matin-lauds/Cadence-Motion.git interface-motion
 cd interface-motion
 python3 -m http.server 8000 --bind 127.0.0.1 --directory interface-motion/assets
 ```
