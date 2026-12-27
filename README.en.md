@@ -1,70 +1,81 @@
 # Interface Motion
 
-[简体中文](README.md) · English
+[简体中文](README.md) · **English**
 
-Build coherent, restrained interface motion for route changes, dialogs, menus, cards, sliders and feedback. Preserve the host's visual identity while accounting for reduced-motion preferences.
+Opt-in CSS transitions and native JavaScript helpers for dialogs, disclosures, list reordering and range controls. Use them with an existing visual theme and preserve access for keyboard, touch and reduced-motion users.
 
-## What it covers
+[Demo source](interface-motion/assets/demo.html) · [CSS tokens](interface-motion/assets/motion.css) · [JavaScript helpers](interface-motion/assets/motion.mjs) · [Motion specification](interface-motion/references/motion-spec.md) · [Review checklist](interface-motion/references/review-checklist.md)
 
-- Responsive timing tokens, monotonic spring-like settling, and press/hover feedback.
-- Route entry, native dialog entry and exit, anchored disclosures, cards, and layout continuity.
-- Discrete slider feedback, measured disclosures, toast, and optional staggered entrance and numeric effects.
-- Reduced-motion behavior, keyboard focus, animation interruption, and review guidance.
+## Run the demo
 
-The CSS and JavaScript references are dependency-free and opt-in. They are generic examples, not an application framework, design system theme, or production-grade component library. The reference implements dialog, panel, layout translation, range binding and CSS microinteractions; additional patterns are specified in the reference guide. No remote service, account information, external assets or credentials are required.
-
-## Install for a coding agent
-
-Copy the entire `interface-motion/` directory (not merely SKILL.md) into your agent platform's local skills directory. For tools that support repository-based installation, select that directory as the skill root. Consult your client's documented skill discovery method if the location differs. Then ask your agent:
-
-> Use the interface-motion skill to add cohesive dialog, navigation and menu motion to the existing app without changing its theme or layout. Verify reduced-motion and keyboard behavior.
-
-The agent reads SKILL.md and opens the referenced files as needed. Installing the skill supplies design and implementation instructions; it does not automatically modify an application.
-
-## Run the example
-
-Requires a modern browser with native dialog support and Python 3 for the example server.
+Use a modern browser with native `<dialog>` support. Serve the ES module over HTTP. The following commands use Python 3. On Windows, substitute `py -3` for `python3`.
 
 ```sh
-python3 -m http.server 8000 --directory interface-motion/assets
+git clone https://github.com/matin-lauds/interface-motion.git
+cd interface-motion
+python3 -m http.server 8000 --bind 127.0.0.1 --directory interface-motion/assets
 ```
 
-Visit http://localhost:8000/demo.html. Test open/close, Escape, outside clicks, reverse items, and keyboard slider navigation. Switch the OS or devtools reduced-motion preference on and off. The demo has synthetic labels and local assets only.
+Open [the local demo](http://127.0.0.1:8000/demo.html). It uses local resources and requires no frontend dependencies.
 
-## Use in a web app
+| Action | What to check |
+| --- | --- |
+| Select **Open dialog**, then press Esc | Focus returns to the original control after the dialog closes. |
+| Open **Options**, then choose an item, click outside or press Esc | The panel closes and its button becomes available again on reopening. |
+| Press **Reverse items** repeatedly | Alpha, Beta and Gamma move to match their final DOM order. |
+| Use arrow keys on **Level** | The label, progress and `aria-valuetext` stay in sync from Fast to Maximum. |
 
-1. Read `references/motion-spec.md` and inspect the host's existing conventions. Keep the app's typography, colors and other visual rules.
-2. Import or copy the scoped CSS to your app. The root tokens use an `--im-` prefix; animation classes require explicit opt-in.
-3. Adapt the native dialog and disclosure helpers to your framework lifecycle, and dispose of listeners when unmounting.
-4. Use dedicated transform wrappers for FLIP and animated panels. Do not animate the same transform in multiple systems.
-5. Where the host already has accessible primitives, keep them and adapt only the motion.
-6. Run the checklist and test real desktop/mobile browsers, rapid interruption, focus, and reduced-motion changes.
+## Add motion to a disclosure
 
-The motion defaults are short: desktop pages enter at 160ms/6px, dialogs at 185ms with .986 scale, controls settle in 240ms. Touch-oriented responsive variants provide slightly longer entry; no gratuitous large movement.
+Serve this HTML alongside `motion.css` and `motion.mjs`. The trigger toggles the panel. Choosing **Compact** closes it and returns focus to **Options**.
 
-## Files
+```html
+<link rel="stylesheet" href="./motion.css">
+<button id="options" class="im-press" aria-controls="panel">Options</button>
+<div id="panel" hidden inert>
+  <button id="choose">Compact</button>
+</div>
+<script type="module">
+  import { bindPanel } from './motion.mjs'
+  const byId = id => document.getElementById(id)
+  const panel = bindPanel(byId('options'), byId('panel'))
+  byId('choose').onclick = () => panel.set(false, { restoreFocus: true })
+</script>
+```
 
-| Path | Purpose |
-|---|---|
-| interface-motion/SKILL.md | Agent instructions |
-| interface-motion/agents/openai.yaml | Optional agent UI metadata |
-| interface-motion/references/motion-spec.md | Exact motion tokens and component patterns |
-| interface-motion/references/review-checklist.md | Accessibility, interruption and visual QA |
-| interface-motion/assets/motion.css | Opt-in CSS tokens and microinteractions |
-| interface-motion/assets/motion.mjs | Native motion reference helpers |
-| interface-motion/assets/demo.html | Synthetic interactive demo |
-| interface-motion/assets/motion.test.mjs | Pure helper unit tests |
+This disclosure contains ordinary buttons. If your application already has an accessible menu or dialog component, keep its focus and keyboard behavior and reuse just the motion values.
 
-## Tests
+## Choose a helper
 
-Node.js 20+:
+| API | Integration notes |
+| --- | --- |
+| `bindDialog(dialog, opener, closeButton)` | Returns `open`, `close` and `destroy`. The native dialog handles modality while the binding coordinates closing and focus restoration. |
+| `bindPanel(trigger, panel)` | `set(open, options)` synchronizes `aria-expanded`, `hidden` and `inert`. Use `restoreFocus` when closing after a selection. |
+| `animateLayout(elements, mutate)` | Measures before and after the synchronous `mutate` callback and animates translation using FLIP. Width and height remain unchanged by the animation. Check DOM commit timing in asynchronous frameworks. |
+| `bindRange(input, output, labels)` | Listens for `input`. Call `update()` after programmatic changes. Labels are indexed from the minimum value and suit unit-step integer ranges. |
+
+Call `destroy()` on dialog, panel and slider bindings when unmounting. Use a dedicated wrapper for layout translations so hover and reorder animations do not compete for `transform`.
+
+## Tune timing and verify behavior
+
+Apply `.im-press`, `.im-card-motion` and `.im-page-enter` independently. Override root `--im-` variables as needed. Default page entry takes 160 ms over 6 px. Dialog entry takes 185 ms from scale 0.986, and controls use 240 ms. At widths up to 760 px, page entry uses 185 ms over 9 px and dialog entry takes 230 ms. Medium-width coarse-pointer devices have separate settings.
+
+The [specification](interface-motion/references/motion-spec.md) also describes collapsible sections, notifications, staggered entry and changing numbers. The demo focuses on the four interactions above.
+
+Run the pure-function tests from the repository root with Node.js 20 or newer.
 
 ```sh
 node --test interface-motion/assets/motion.test.mjs
 ```
 
-Unit tests validate duration conversion, capped stagger, translation deltas and range normalization. They do not prove browser compatibility, accessible focus behavior, or animation smoothness. Use the checklist for browser-based QA.
+Tests cover duration parsing, bounded stagger delays, layout deltas and range normalization. In a browser, interrupt transitions and switch to reduced motion while a panel is moving. Verify the final state, keyboard focus and immediate availability of controls. Hidden content should stay outside the tab order.
+
+## Use with a coding agent
+
+Copy the inner [`interface-motion/`](interface-motion/) directory, including [`SKILL.md`](interface-motion/SKILL.md), `assets/` and `references/`, into the target project’s `.agents/skills/`. For user-wide installation, use `~/.agents/skills/`. Try this request in Codex.
+
+> $interface-motion Preserve the existing theme. Add exit motion to dialogs and disclosures and check interruption, Esc, focus restoration and reduced motion.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+[MIT](LICENSE).
