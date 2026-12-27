@@ -1,8 +1,6 @@
 # Interface Motion
 
-[简体中文](README.md) · **English**
-
-Opt-in CSS transitions and native JavaScript helpers for dialogs, disclosures, list reordering and range controls. Use them with an existing visual theme and preserve access for keyboard, touch and reduced-motion users.
+This library provides CSS transitions and native JavaScript helpers for dialogs, disclosure panels, list reordering, and range controls. Each component works with an existing visual theme and supports keyboard input, touch, and reduced motion.
 
 [Demo source](interface-motion/assets/demo.html) · [CSS tokens](interface-motion/assets/motion.css) · [JavaScript helpers](interface-motion/assets/motion.mjs) · [Motion specification](interface-motion/references/motion-spec.md) · [Review checklist](interface-motion/references/review-checklist.md)
 

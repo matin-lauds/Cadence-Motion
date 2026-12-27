@@ -1,14 +1,12 @@
-# Interface Motion · 界面动效
+# Interface Motion
 
-**简体中文** · [English](README.en.md)
+This library provides CSS transitions and native JavaScript helpers for dialogs, disclosure panels, list reordering, and range controls. Each component works with an existing visual theme and supports keyboard input, touch, and reduced motion.
 
-一组可按需引入网页应用的 CSS 动效和原生 JavaScript 辅助函数。它们处理弹窗开关、面板展开、列表重排和滑块反馈，让使用键盘、触屏或减少动态效果的用户都能完成同样的操作。颜色、字体和布局沿用现有产品的设计。
+[Demo source](interface-motion/assets/demo.html) · [CSS tokens](interface-motion/assets/motion.css) · [JavaScript helpers](interface-motion/assets/motion.mjs) · [Motion specification](interface-motion/references/motion-spec.md) · [Review checklist](interface-motion/references/review-checklist.md)
 
-[交互示例](interface-motion/assets/demo.html) · [CSS 变量](interface-motion/assets/motion.css) · [JavaScript 模块](interface-motion/assets/motion.mjs) · [动效规范](interface-motion/references/motion-spec.md) · [验收清单](interface-motion/references/review-checklist.md)
+## Run the demo
 
-## 运行示例
-
-使用支持原生 `<dialog>` 的现代浏览器。示例通过 ES 模块加载脚本，请从本地 HTTP 服务打开。使用 Python 3 时运行以下命令，在 Windows 上可以用 `py -3` 替换 `python3`。
+Use a modern browser with native `<dialog>` support. Serve the ES module over HTTP. The following commands use Python 3. On Windows, substitute `py -3` for `python3`.
 
 ```sh
 git clone https://github.com/matin-lauds/interface-motion.git
@@ -16,18 +14,18 @@ cd interface-motion
 python3 -m http.server 8000 --bind 127.0.0.1 --directory interface-motion/assets
 ```
 
-访问 [本地示例](http://127.0.0.1:8000/demo.html)。页面仅使用本地资源，无需安装前端依赖。
+Open [the local demo](http://127.0.0.1:8000/demo.html). It uses local resources and requires no frontend dependencies.
 
-| 操作 | 观察重点 |
+| Action | What to check |
 | --- | --- |
-| 点击 **Open dialog**，用 Esc 关闭 | 原生弹窗退出后，焦点回到先前的触发控件。 |
-| 展开 **Options**，再选择条目、点击外部或按 Esc | 面板关闭。再次展开时，内部按钮恢复可用。 |
-| 连续点击 **Reverse items** | Alpha、Beta、Gamma 依次交换位置，最后的顺序与实际 DOM 一致。 |
-| 用方向键调整 **Level** | 可见标签、进度和 `aria-valuetext` 同步变化，范围从 Fast 到 Maximum。 |
+| Select **Open dialog**, then press Esc | Focus returns to the original control after the dialog closes. |
+| Open **Options**, then choose an item, click outside or press Esc | The panel closes and its button becomes available again on reopening. |
+| Press **Reverse items** repeatedly | Alpha, Beta and Gamma move to match their final DOM order. |
+| Use arrow keys on **Level** | The label, progress and `aria-valuetext` stay in sync from Fast to Maximum. |
 
-## 为一个展开面板添加动效
+## Add motion to a disclosure
 
-把下面的 HTML 与 `motion.css`、`motion.mjs` 放在同一目录，通过 HTTP 打开。按钮负责展开和收起，选择 **Compact** 后焦点返回 **Options**。
+Serve this HTML alongside `motion.css` and `motion.mjs`. The trigger toggles the panel. Choosing **Compact** closes it and returns focus to **Options**.
 
 ```html
 <link rel="stylesheet" href="./motion.css">
@@ -43,39 +41,39 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory interface-motion/assets
 </script>
 ```
 
-这是包含普通按钮的展开区。若应用已有遵循特定键盘规范的菜单或弹窗组件，保留其焦点和键盘逻辑，只复用动效参数。
+This disclosure contains ordinary buttons. If your application already has an accessible menu or dialog component, keep its focus and keyboard behavior and reuse just the motion values.
 
-## 按场景选用接口
+## Choose a helper
 
-| 接口 | 接入要点 |
+| API | Integration notes |
 | --- | --- |
-| `bindDialog(dialog, opener, closeButton)` | 返回 `open`、`close` 和 `destroy`。由原生弹窗处理模态语义，辅助函数协调退出与焦点恢复。 |
-| `bindPanel(trigger, panel)` | `set(open, options)` 同步 `aria-expanded`、`hidden` 和 `inert`。关闭时可指定 `restoreFocus`。 |
-| `animateLayout(elements, mutate)` | 在同步执行 `mutate` 前后测量位置，以 FLIP 的方式补偿平移。不会插值宽高。异步框架需要先确认实际 DOM 更新时机。 |
-| `bindRange(input, output, labels)` | 监听 `input` 事件。用脚本赋值后可调用 `update()`。标签数组按最小值起算，适合步长为 1 的整数滑块。 |
+| `bindDialog(dialog, opener, closeButton)` | Returns `open`, `close` and `destroy`. The native dialog handles modality while the binding coordinates closing and focus restoration. |
+| `bindPanel(trigger, panel)` | `set(open, options)` synchronizes `aria-expanded`, `hidden` and `inert`. Use `restoreFocus` when closing after a selection. |
+| `animateLayout(elements, mutate)` | Measures before and after the synchronous `mutate` callback and animates translation using FLIP. Width and height remain unchanged by the animation. Check DOM commit timing in asynchronous frameworks. |
+| `bindRange(input, output, labels)` | Listens for `input`. Call `update()` after programmatic changes. Labels are indexed from the minimum value and suit unit-step integer ranges. |
 
-组件卸载时，对弹窗、面板和滑块的绑定对象调用 `destroy()`。重排时使用独立包裹层处理位移，避免悬停和布局动画同时写入同一个 `transform`。
+Call `destroy()` on dialog, panel and slider bindings when unmounting. Use a dedicated wrapper for layout translations so hover and reorder animations do not compete for `transform`.
 
-## 调整节奏与验证
+## Tune timing and verify behavior
 
-`.im-press`、`.im-card-motion` 和 `.im-page-enter` 可单独使用。覆盖根节点 `--im-` 变量即可调整节奏。默认页面进入为 160 ms / 6 px，弹窗进入为 185 ms / 0.986 倍起始缩放，控件过渡为 240 ms。宽度 ≤ 760 px 时，页面进入调整为 185 ms / 9 px，弹窗进入调整为 230 ms。中等宽度的粗指针设备另有一组参数。
+Apply `.im-press`, `.im-card-motion` and `.im-page-enter` independently. Override root `--im-` variables as needed. Default page entry takes 160 ms over 6 px. Dialog entry takes 185 ms from scale 0.986, and controls use 240 ms. At widths up to 760 px, page entry uses 185 ms over 9 px and dialog entry takes 230 ms. Medium-width coarse-pointer devices have separate settings.
 
-[规范](interface-motion/references/motion-spec.md) 还介绍折叠区、提示消息、错峰进入和数字变化。示例页集中演示上表四种交互。
+The [specification](interface-motion/references/motion-spec.md) also describes collapsible sections, notifications, staggered entry and changing numbers. The demo focuses on the four interactions above.
 
-在仓库根目录使用 Node.js 20 或更高版本运行纯函数测试。
+Run the pure-function tests from the repository root with Node.js 20 or newer.
 
 ```sh
 node --test interface-motion/assets/motion.test.mjs
 ```
 
-测试覆盖时长解析、错峰延迟上限、布局位移与滑块比例。另请在浏览器中快速反复开关面板，在动画中途启用减少动态效果，确认界面停在正确状态，隐藏内容不可聚焦，且操作无需等待过渡结束。
+Tests cover duration parsing, bounded stagger delays, layout deltas and range normalization. In a browser, interrupt transitions and switch to reduced motion while a panel is moving. Verify the final state, keyboard focus and immediate availability of controls. Hidden content should stay outside the tab order.
 
-## 在编程助手中使用
+## Use with a coding agent
 
-将仓库内的 [`interface-motion/`](interface-motion/) 整个目录复制到目标项目的 `.agents/skills/`，保留 [`SKILL.md`](interface-motion/SKILL.md)、`assets/` 和 `references/` 的相对位置。如需跨项目使用，可安装到 `~/.agents/skills/`。下面的示例可直接用于 Codex。
+Copy the inner [`interface-motion/`](interface-motion/) directory, including [`SKILL.md`](interface-motion/SKILL.md), `assets/` and `references/`, into the target project’s `.agents/skills/`. For user-wide installation, use `~/.agents/skills/`. Try this request in Codex.
 
-> $interface-motion 保留现有视觉样式，为弹窗和展开面板补充退出动效，检查连续触发、Esc、焦点恢复和减少动态效果。
+> $interface-motion Preserve the existing theme. Add exit motion to dialogs and disclosures and check interruption, Esc, focus restoration and reduced motion.
 
-## 许可证
+## License
 
-[MIT](LICENSE)。
+[MIT](LICENSE).
