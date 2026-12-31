@@ -104,6 +104,20 @@ node --test cadence-motion/assets/motion.test.mjs
 
 Tests cover duration parsing, bounded stagger delays, layout deltas, stepped labels, range normalization and teardown. In a browser, interrupt transitions and switch to reduced motion while a panel is moving. Verify the final state, keyboard focus and immediate availability of controls. Hidden content should stay outside the tab order.
 
+## GitHub Packages
+
+For projects that use npm, [configure GitHub Packages authentication](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry#authenticating-to-github-packages) with `read:packages`. Add this scope to your project’s `.npmrc` and keep credentials in your user configuration.
+
+~~~ini
+@matin-lauds:registry=https://npm.pkg.github.com
+~~~
+
+~~~sh
+npm install @matin-lauds/cadence-motion
+~~~
+
+To install the skill manually, copy `node_modules/@matin-lauds/cadence-motion/cadence-motion/` into your agent’s skills directory. You can also [download a release ZIP](https://github.com/matin-lauds/Cadence-Motion/releases) without registry credentials.
+
 ## License
 
 [Noncommercial License 1.0](LICENSE) · Copyright © 2026 Amireux ([@matin-lauds](https://github.com/matin-lauds)).
