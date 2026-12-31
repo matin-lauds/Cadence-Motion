@@ -1,0 +1,4 @@
+interface:
+  display_name: "Cadence Motion"
+  short_description: "Create cohesive, accessible web interface motion"
+  default_prompt: "Use $cadence-motion to refine interaction motion while preserving the existing visual design."

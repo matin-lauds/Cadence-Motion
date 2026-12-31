@@ -11,4 +11,4 @@
 - [ ] OS reduced-motion preference before interaction and changed during interaction: functionality, end state, focus, and text still work; decorative animation stops.
 - [ ] Check small touch screens, tablet, desktop, browser zoom and long content. Animation never causes clipped forms or unreachable buttons.
 - [ ] Check first entry vs data refresh, loading vs actual success, and failed action. Do not delay actions to display artificial progress.
-- [ ] Test real browsers including engines used by the host. This skill's unit tests exercise pure helpers only.
+- [ ] Test real browsers including engines used by the host. Unit tests cover pure helpers and simulated range and disclosure bindings. Check native modal behavior, CSS, focus and animation timing in the browser.

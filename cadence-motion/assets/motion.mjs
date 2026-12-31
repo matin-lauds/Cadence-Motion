@@ -1,7 +1,9 @@
 // Native browser motion helpers. No external dependencies.
 export function milliseconds(input, fallback=0) {
-  const match=String(input).trim().match(/^([0-9]+(?:\.[0-9]+)?)(ms|s)$/);
-  return match ? Number(match[1])*(match[2]==='s'?1000:1) : fallback;
+  const match=String(input).trim().match(/^([0-9]+(?:\.[0-9]+)?|\.[0-9]+)(ms|s)$/i);
+  if (!match) return fallback;
+  const duration=Number(match[1])*(match[2].toLowerCase()==='s'?1000:1);
+  return Number.isFinite(duration) ? duration : fallback;
 }
 export function boundedDelay(index, step=45, maximum=225) {
   return Math.max(0,Math.min(maximum,index*step));
@@ -25,12 +27,24 @@ function live(element) {
   const style=getComputedStyle(element);
   return {opacity:style.opacity,transform:style.transform};
 }
-function cancel(element) { active.get(element)?.cancel(); }
+function cancel(element) {
+  const previous=active.get(element);
+  // Superseded and destroyed bindings must never run their previous completion.
+  active.delete(element);
+  previous?.cancel();
+}
 function play(element,from,to,options,finish=()=>{}) {
   cancel(element);
   const reduced=preference();
   if (reduced.matches||typeof element.animate!=='function') { finish(); return null; }
-  const animation=element.animate([from,to],{...options,fill:'both'});
+  let animation;
+  try {
+    animation=element.animate([from,to],{...options,fill:'both'});
+  } catch {
+    // An unsupported easing or invalid host token must not block dismissal.
+    finish();
+    return null;
+  }
   active.set(element,animation);
   const complete=()=>{
     if(active.get(element)!==animation)return;
@@ -40,7 +54,8 @@ function play(element,from,to,options,finish=()=>{}) {
   };
   const change=()=>{if(reduced.matches)complete();};
   reduced.addEventListener('change',change);
-  animation.finished.then(complete,()=>{if(active.get(element)===animation)active.delete(element);})
+  // If the host cancels the current animation externally, still settle its state.
+  animation.finished.then(complete,complete)
     .finally(()=>reduced.removeEventListener('change',change));
   return animation;
 }
@@ -87,6 +102,7 @@ export function bindDialog(dialog,opener,closeButton) {
 /** Disclosure with ordinary focusable controls, not role=menu. Position an outer wrapper. */
 export function bindPanel(trigger,panel) {
   let open=!panel.hidden;
+  panel.inert=!open;
   trigger.setAttribute('aria-expanded',String(open));
   const rest={opacity:1,transform:'none'};
   const dismissed={opacity:0,transform:'translateY(5px) scale(.97)'};
@@ -135,10 +151,14 @@ export function animateLayout(elements,mutate) {
 export function bindRange(input,output,labels=[]) {
   const update=()=>{
     const value=input.valueAsNumber;
-    const text=labels[value-Number(input.min||0)]??input.value;
+    const min=Number(input.min||0), step=Number(input.step||1);
+    const index=(value-min)/step;
+    const stop=Math.round(index);
+    // Account for decimal step arithmetic without rounding continuous input.
+    const text=step>0&&Math.abs(index-stop)<1e-8 ? labels[stop]??input.value : input.value;
     input.setAttribute('aria-valuetext',String(text));
     output.textContent=text;
-    input.parentElement.style.setProperty('--im-progress',100*rangeFraction(value,Number(input.min||0),Number(input.max||100))+'%');
+    input.parentElement.style.setProperty('--im-progress',100*rangeFraction(value,min,Number(input.max||100))+'%');
   };
   input.addEventListener('input',update);update();
   return {update,destroy(){input.removeEventListener('input',update);}};

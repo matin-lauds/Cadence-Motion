@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadence Motion</title>
+<link rel="stylesheet" href="./fonts/tinos.css">
+<link rel="stylesheet" href="motion.css">
+<style>
+/* Demo typography and surfaces stay out of the reusable motion layer. */
+*{box-sizing:border-box}
+body{
+  --demo-font:"Times New Roman", "Skill Tinos", "Noto Serif SC", "Source Han Serif SC", "Songti SC", serif;
+  --rim:inset 0 1px 0 #fff,inset 0 0 0 1px #ffffffbd,0 0 0 .5px #2e303610,0 10px 30px #0f172a0b,0 1px 3px #0f172a09;
+  --control:inset 0 1px 0 white,0 0 0 .5px #2e303623,0 2px 6px #0f172a0c;
+  font:400 1rem/1.5 var(--demo-font);margin:0;min-height:100vh;color:#2e3036;
+  background:linear-gradient(145deg,#fafbfc,#f5f6f8 46%,#eceef1);overflow-wrap:anywhere;
+}
+main{max-width:930px;margin:auto;padding:clamp(22px,5vw,68px) clamp(14px,3vw,34px)}
+h1,h2,p{margin:0}
+h1,h2{font-weight:700;line-height:1.2;color:#22242a}
+h1{font-size:clamp(2rem,4vw,2.5rem);letter-spacing:-.015em;margin-bottom:18px}
+h2{font-size:1.125rem}
+p{font-size:.925rem;color:#566163;margin-top:4px}
+input,dialog,button{font:inherit;color:inherit}
+svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+section,dialog{border:none;border-radius:26px;background:white;box-shadow:var(--rim);padding:clamp(18px,2vw,26px)}
+section{margin-bottom:18px}
+.row,.actions,.caption{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.description{flex:1 1 230px;display:flex;align-items:center;gap:14px}
+.description>svg{background:#2e30360a;width:40px;height:40px;padding:10px;border-radius:13px}
+.actions{gap:10px;justify-content:flex-start}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 18px;border:1px solid transparent;min-height:44px;background:#ffffffd9;box-shadow:var(--control);border-radius:999px;cursor:pointer}
+button:hover,button[aria-expanded=true]{background:#f0f1f3}
+button:focus-visible{outline:2px solid #244e82;outline-offset:3px}
+.anchor{position:relative}
+#panel,.level-popover{background:#fff;border-radius:20px;box-shadow:var(--control),0 8px 22px #18243b0b}
+#panel{position:absolute;z-index:1;right:0;top:calc(100% + 9px);width:180px;padding:6px;transform-origin:top right}
+#panel button{width:100%;box-shadow:none;border-radius:15px;padding-inline:8px}
+#cards{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+#cards .card{flex:1 1 110px;padding:14px;background:#ffffffba;box-shadow:var(--control);border-radius:16px;text-align:center}
+.level-popover{flex:1 1 250px;max-width:340px;padding:14px 16px 16px;text-align:center}
+output{font-weight:600;color:#175a99}
+.level-popover label{display:block;font-size:.9rem;color:#566163;margin-bottom:10px}
+.im-range{--im-fill:#137de6;--im-track:#e7ebf1;box-shadow:inset 0 0 0 1px #14283b26}
+.im-range::before{content:"";position:absolute;inset:0 17px;pointer-events:none;background:radial-gradient(circle,#3d6382 1.5px,transparent 2px) left center / calc(100% / 3) 100% repeat-x;background-position:25% center}
+.im-range input{position:relative}
+dialog{width:min(400px,calc(100% - 32px));margin:auto}
+dialog button{margin-top:18px;float:right}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  section{background:#ffffff75;-webkit-backdrop-filter:blur(26px) saturate(175%);backdrop-filter:blur(26px) saturate(175%)}
+  section:first-of-type{position:relative;z-index:2}
+}
+@media(max-width:600px){
+  .description,.actions,.level-popover{flex-basis:100%;max-width:100%}
+  .actions{justify-content:space-between}
+  .anchor{margin-left:auto}
+  .level-popover{padding:12px}
+}
+@media(prefers-reduced-transparency:reduce){section{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media(forced-colors:active){
+  section,dialog,button,#panel,.level-popover,#cards .card{border:1px solid CanvasText}
+  .im-range input{appearance:auto}
+  .im-range::before{content:none}
+}
+</style>
+</head>
+<body>
+<main class="im-page-enter">
+  <h1>Cadence Motion</h1>
+  <section class="row">
+    <div class="description">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18m-14 5h5"/></svg>
+      <div><h2>Dialog and disclosure</h2><p>Press Escape to return to the opening control.</p></div>
+    </div>
+    <div class="actions">
+      <button class="im-press" id="open">Open dialog</button>
+      <div class="anchor">
+        <button class="im-press" id="trigger" aria-controls="panel">Options<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>
+        <div id="panel" hidden inert><button class="im-press" id="option">Set level to High</button></div>
+      </div>
+    </div>
+    <dialog id="dialog" class="im-dialog" aria-labelledby="dialog-title">
+      <h2 id="dialog-title">Preview dialog</h2>
+      <p>Tab stays inside the dialog. Press Escape or choose Close to return.</p>
+      <button class="im-press" id="close" autofocus>Close</button>
+    </dialog>
+  </section>
+  <section>
+    <div class="row">
+      <div class="description">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-4-4M20 16H4l4 4"/></svg>
+        <div><h2>Layout continuity</h2><p>Reverse the order again while the cards are moving.</p></div>
+      </div>
+      <button class="im-press" id="reorder">Reverse items</button>
+    </div>
+    <div id="cards" aria-live="polite" aria-atomic="true"><div class="card">Alpha</div><div class="card">Beta</div><div class="card">Gamma</div></div>
+  </section>
+  <section class="row">
+    <div class="description">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h8m6 0h4M3 17h3m6 0h9"/><circle cx="14" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></svg>
+      <div><h2>Discrete slider</h2><p>Use the arrow keys to move between four levels.</p></div>
+    </div>
+    <div class="level-popover">
+      <output id="label" for="level">Fast</output>
+      <label for="level">Level</label>
+      <div class="im-range"><input id="level" type="range" min="0" max="3" step="1" value="0"></div>
+    </div>
+  </section>
+</main>
+<script type="module">
+import {bindDialog,bindPanel,animateLayout,bindRange} from './motion.mjs';
+const id=name=>document.getElementById(name);
+bindDialog(id('dialog'),id('open'),id('close'));
+const panel=bindPanel(id('trigger'),id('panel'));
+const range=bindRange(id('level'),id('label'),['Fast','Light','High','Maximum']);
+id('option').onclick=()=>{
+  id('level').value='2';
+  range.update();
+  panel.set(false,{restoreFocus:true});
+};
+id('reorder').onclick=()=>{
+  const children=Array.from(id('cards').children);
+  animateLayout(children,()=>id('cards').append(...children.reverse()));
+};
+</script>
+</body>
+</html>

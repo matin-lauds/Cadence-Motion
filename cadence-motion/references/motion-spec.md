@@ -2,6 +2,21 @@
 
 This reusable motion vocabulary is independent of theme, fonts, color, branding and product data. Values are a portable baseline, not platform requirements.
 
+## Typography
+
+The reusable CSS and JavaScript leave typography to the host. Only [the demo](../assets/demo.html) defines `--demo-font` as `"Times New Roman", "Skill Tinos", "Noto Serif SC", "Source Han Serif SC", "Songti SC", serif`. It loads [fonts/tinos.css](../assets/fonts/tinos.css) before the motion CSS. The local Latin subset supplies regular and bold text when Times New Roman is unavailable. Keep both WOFF2 files and the [OFL license](../assets/fonts/OFL.txt) with the stylesheet. Chinese glyphs rely on installed fonts.
+
+| Demo text | Size | Weight | Line height |
+|---|---|---|---|
+| Body, cards and controls | 1rem | 400 | 1.5 |
+| Slider value | 1rem | 600 | 1.5 |
+| Page title | 2–2.5rem | 700 | 1.2 |
+| Section and dialog titles | 1.125rem | 700 | 1.2 |
+
+The demo uses thin outlined icons, translucent white rows and a small elevated panel anchored to the Options button. The slider pairs a centered value with a blue progress track and white thumb. Choosing **Set level to High** updates the real input and calls `range.update()` before returning focus. These visual choices live in the demo HTML so that adopting the motion layer leaves existing themes intact.
+
+Font substitution can change line breaks and invalidate a cached height or FLIP rectangle. Measure near the layout change. If the host loads fonts asynchronously, check the settled layout after `document.fonts.ready` and discard stale measurements. Keep controls usable while fonts load.
+
 ## Tokens
 
 | Role | Desktop | Small screen (<=760px) | Coarse pointer tablet (761–1400px) |
@@ -39,7 +54,7 @@ Monotonic spring-like settling curve: `linear(0,.1443,.3849,.594,.7452,.8454,.90
 
 Use one animation owner per element/property. Capture current computed opacity and transform before cancellation, then animate to the new destination. Cancel pending completion when state changes. If a user toggles reduced motion mid-transition, cancel and apply the current intended final state. Do not hide active focused content; if closing via Escape bring focus to the opener. Native dialogs retain modal semantics until closed. A panel of ordinary controls is a disclosure, not an ARIA menu; actual application menus need arrow-key handling. Do not force focus to the opener on pointer click outside if another valid target received focus.
 
-For sliders, update the value and aria-valuetext immediately on input; avoid smoothing the actual functional value. Keep visible focus, hit target, and keyboard arrow/Home/End behavior. Avoid gradient fill animations or thumb transitions that lag continuous drag if the result feels disconnected. Reduced motion suppresses unnecessary movement, but persistent progress and values remain visible.
+For sliders, update the value and `aria-valuetext` immediately on input. Supply `bindRange` with one label per step, starting at the explicit minimum. A missing label or `step="any"` falls back to the numeric value. Call the binding's `update()` after programmatic changes. Keep visible focus, hit target, and keyboard arrow/Home/End behavior. Reduced motion suppresses unnecessary movement, but persistent progress and values remain visible.
 
 ## Implementation notes
 
